@@ -1,0 +1,21 @@
+# Data / SQLite volume
+data/
+*.db
+*.db-wal
+*.db-shm
+
+# Environment / secrets
+.env
+deploy/.env
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+
+# OS / editor
+.DS_Store
+*.swp

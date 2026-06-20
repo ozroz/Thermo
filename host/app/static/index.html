@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Thermo — TC-08 Logger</title>
+  <link rel="stylesheet" href="/style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/hammerjs@2.0.8/hammer.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-zoom@2.0.1/dist/chartjs-plugin-zoom.min.js"></script>
+</head>
+<body>
+  <header>
+    <h1>TC-08 Temperature Logger</h1>
+    <div id="status" class="status status--unknown">
+      <span class="status__dot"></span>
+      <span id="status-text">connecting…</span>
+    </div>
+  </header>
+
+  <main>
+    <section class="panel">
+      <div class="panel__head">
+        <h2>Live readings</h2>
+        <span id="cj" class="cj">CJ: --</span>
+      </div>
+      <div id="cards" class="cards"></div>
+    </section>
+
+    <section class="panel">
+      <div class="panel__head">
+        <h2>Live chart</h2>
+        <div class="chart-controls">
+          <span id="capture-info" class="hint">not captured</span>
+          <button id="reset-zoom-btn" type="button" class="btn-ghost">Reset zoom</button>
+          <button id="capture-btn" type="button">Capture</button>
+        </div>
+      </div>
+      <div class="chart-wrap">
+        <canvas id="chart"></canvas>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Download CSV</h2>
+      <form id="download-form" class="download">
+        <label>From <input type="datetime-local" id="from" /></label>
+        <label>To <input type="datetime-local" id="to" /></label>
+        <button type="submit">Download</button>
+      </form>
+      <p class="hint">Leave blank for the full range.</p>
+      <div class="danger-zone">
+        <button id="delete-history-btn" type="button" class="btn-danger">Delete History</button>
+        <span class="hint">Permanently deletes all logged data.</span>
+      </div>
+    </section>
+  </main>
+
+  <div id="confirm-modal" class="modal-overlay">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+      <h3 id="confirm-title">Delete all history?</h3>
+      <p>This permanently deletes every logged reading (all CSV data). This cannot be undone.</p>
+      <div class="modal-actions">
+        <button id="confirm-cancel" type="button" class="btn-secondary">Cancel</button>
+        <button id="confirm-delete" type="button" class="btn-danger">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

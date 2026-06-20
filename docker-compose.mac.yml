@@ -1,0 +1,22 @@
+# Mac development override: fake driver, native arm64 build, no USB/privileged.
+#   docker compose -f docker-compose.yml -f docker-compose.mac.yml up --build
+services:
+  host:
+    build:
+      args:
+        BASE_IMAGE: python:3.11-slim-bookworm
+    platform: linux/arm64
+
+  logger:
+    build:
+      args:
+        # Native arm64 base on the Mac so we don't need armhf/QEMU for fake mode.
+        BASE_IMAGE: python:3.11-slim-bookworm
+    platform: linux/arm64
+    environment:
+      TC08_DRIVER: fake
+      CHANNELS: 1,2,3,4,5,6,7,8
+      SAMPLE_INTERVAL_S: 1
+    privileged: false
+    # Drop the USB passthrough (Docker Desktop on Mac can't pass USB anyway).
+    volumes: []

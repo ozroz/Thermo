@@ -1,0 +1,52 @@
+# Production compose (Raspberry Pi). For Mac fake-mode dev, add the override:
+#   docker compose -f docker-compose.yml -f docker-compose.mac.yml up
+services:
+  host:
+    build:
+      context: ./host
+    image: thermo-host
+    restart: unless-stopped
+    ports:
+      - "${HOST_PORT:-8000}:8000"
+    environment:
+      DB_PATH: /data/thermo.db
+      DB_MAX_BYTES: ${DB_MAX_BYTES:-5368709120}
+      GAP_THRESHOLD_S: ${GAP_THRESHOLD_S:-5}
+    volumes:
+      - thermo-data:/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  logger:
+    build:
+      context: ./logger
+    image: thermo-logger
+    platform: linux/arm/v7
+    restart: unless-stopped
+    depends_on:
+      host:
+        condition: service_healthy
+    environment:
+      TC08_DRIVER: ${TC08_DRIVER:-real}
+      SAMPLE_INTERVAL_S: ${SAMPLE_INTERVAL_S:-1}
+      MAINS_HZ: ${MAINS_HZ:-50}
+      CHANNELS: ${CHANNELS:-1,2,3,4,5,6,7,8}
+      TC_TYPE: ${TC_TYPE:-K}
+      HOST_INGEST_URL: http://host:8000/ingest
+      LD_LIBRARY_PATH: /opt/picoscope/lib
+    # Whole USB bus (not a pinned node): the TC-08 re-enumerates after the
+    # driver uploads firmware on connect, so its bus address changes.
+    # Narrower than `privileged: true`: allow only USB character devices
+    # (major 189) instead of all host devices. If access fails on your kernel,
+    # fall back to `privileged: true`.
+    device_cgroup_rules:
+      - "c 189:* rmw"
+    volumes:
+      - /dev/bus/usb:/dev/bus/usb
+
+volumes:
+  thermo-data:

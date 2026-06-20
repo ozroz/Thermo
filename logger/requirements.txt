@@ -1,0 +1,5 @@
+# NOTE: no numpy on purpose (avoids armhf wheel/build risk; stdlib math only).
+# picosdk is only importable inside the armhf logger container with libusbtc08
+# installed; on the Mac the fake driver path never imports it.
+requests==2.32.3
+picosdk

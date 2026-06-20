@@ -1,0 +1,12 @@
+# Pico Technology USB devices (incl. the USB TC-08), VID 0x0ce9.
+#
+# This is ONLY needed if you run the logger natively (outside the container).
+# The docker-compose setup grants USB access via device_cgroup_rules +
+# /dev/bus/usb, so these rules are not required there.
+#
+# Install on the Pi:
+#   sudo cp deploy/udev/99-picotech-tc08.rules /etc/udev/rules.d/
+#   sudo udevadm control --reload-rules && sudo udevadm trigger
+#
+# Grants non-root access to the device for logged-in users.
+SUBSYSTEM=="usb", ATTRS{idVendor}=="0ce9", MODE="0666", TAG+="uaccess"
